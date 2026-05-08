@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --font-bebas: "Bebas Neue", sans-serif;
+  --font-space: "Space Mono", monospace;
+
+  --color-neon: #E8FF00;
+  --color-dark: #111111;
+  --color-darker: #0a0a0a;
+  --color-gray: #2A2A2A;
+  --color-light-gray: #888888;
+}
+
+:root {
+  background-color: var(--color-darker);
+  color: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-space);
+  background-color: var(--color-darker);
+  color: #ffffff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-bebas);
+}
