@@ -1,21 +1,26 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Dumbbell, Scale, Calendar, Zap } from 'lucide-react';
+import { Dumbbell, Calendar, Zap, IndianRupee } from 'lucide-react';
 import type { Meal } from '../types';
+import { BodyVisualizer } from './BodyVisualizer';
 
 export function MealPlanGenerator() {
   const [goal, setGoal] = useState('Muscle Gain');
-  const [weight, setWeight] = useState('');
+  const [weight, setWeight] = useState(70);
+  const [, setBodyFat] = useState(15);
   const [days, setDays] = useState('4');
-  const [plan, setPlan] = useState<{ meals: Meal[], totalMacros: { calories: number; protein: number; carbs: number; fats: number }, stack: string[], hydration: string } | null>(null);
+  const [plan, setPlan] = useState<{ meals: Meal[], totalMacros: { calories: number; protein: number; carbs: number; fats: number }, stack: string[], hydration: string, estimatedCost: number } | null>(null);
 
   const generatePlan = (e: React.FormEvent) => {
     e.preventDefault();
 
     // Mock Generation Logic
-    const w = parseInt(weight) || 70;
+    const w = weight;
     const isCut = goal === 'Fat Loss';
     const cals = isCut ? w * 22 : w * 33;
+
+    // Indian budget foods cost estimates (mock in INR)
+    const costEstimate = Math.round(w * 2.5); // very rough mock estimate
 
     setPlan({
       totalMacros: {
@@ -24,38 +29,39 @@ export function MealPlanGenerator() {
         carbs: Math.round(w * (isCut ? 2 : 4)),
         fats: Math.round(w * 0.8)
       },
+      estimatedCost: costEstimate,
       hydration: `${Math.round(w * 0.04)} Liters`,
-      stack: ['Creatine Monohydrate (5g)', 'Whey Isolate', 'Omega-3 Fish Oil', 'Multivitamin'],
+      stack: ['Creatine Monohydrate (5g)', 'Ashwagandha (500mg)', 'Omega-3 Fish Oil', 'Multivitamin'],
       meals: [
         {
-          name: 'Meal 1: Power Breakfast',
+          name: 'Meal 1: Budget Breakfast',
           time: '08:00 AM',
-          foods: [{ id: '1', name: 'Oats with Whey & Berries', calories: 450, protein: 35, carbs: 55, fats: 10 }],
-          macros: { calories: 450, protein: 35, carbs: 55, fats: 10 }
+          foods: [{ id: '1', name: 'Oats with Peanut Butter & 3 Whole Eggs', calories: 450, protein: 30, carbs: 40, fats: 20 }],
+          macros: { calories: 450, protein: 30, carbs: 40, fats: 20 }
         },
         {
-          name: 'Meal 2: Pre-Workout',
-          time: '12:00 PM',
-          foods: [{ id: '2', name: 'Chicken Breast & White Rice', calories: 500, protein: 45, carbs: 60, fats: 5 }],
-          macros: { calories: 500, protein: 45, carbs: 60, fats: 5 }
+          name: 'Meal 2: Pre-Workout Lunch',
+          time: '01:00 PM',
+          foods: [{ id: '2', name: 'Soya Chunks (50g) with Rice & Dal', calories: 480, protein: 35, carbs: 70, fats: 5 }],
+          macros: { calories: 480, protein: 35, carbs: 70, fats: 5 }
         },
         {
-          name: 'Meal 3: Post-Workout Shake',
-          time: '02:30 PM',
-          foods: [{ id: '3', name: 'Whey Protein + Banana', calories: 250, protein: 25, carbs: 30, fats: 2 }],
-          macros: { calories: 250, protein: 25, carbs: 30, fats: 2 }
+          name: 'Meal 3: Post-Workout Quick',
+          time: '04:30 PM',
+          foods: [{ id: '3', name: 'Whey Protein (or 6 Egg Whites) + Banana', calories: 200, protein: 25, carbs: 25, fats: 0 }],
+          macros: { calories: 200, protein: 25, carbs: 25, fats: 0 }
         },
         {
-          name: 'Meal 4: Dinner',
-          time: '07:00 PM',
-          foods: [{ id: '4', name: 'Lean Beef & Sweet Potato', calories: 600, protein: 40, carbs: 50, fats: 20 }],
-          macros: { calories: 600, protein: 40, carbs: 50, fats: 20 }
+          name: 'Meal 4: Heavy Dinner',
+          time: '08:00 PM',
+          foods: [{ id: '4', name: 'Chicken Breast (or Paneer) with Roti', calories: 500, protein: 40, carbs: 50, fats: 15 }],
+          macros: { calories: 500, protein: 40, carbs: 50, fats: 15 }
         },
         {
           name: 'Meal 5: Before Bed',
-          time: '10:00 PM',
-          foods: [{ id: '5', name: 'Greek Yogurt & Almonds', calories: 300, protein: 25, carbs: 10, fats: 15 }],
-          macros: { calories: 300, protein: 25, carbs: 10, fats: 15 }
+          time: '10:30 PM',
+          foods: [{ id: '5', name: 'Moong Dal Chilla / Milk', calories: 250, protein: 15, carbs: 20, fats: 8 }],
+          macros: { calories: 250, protein: 15, carbs: 20, fats: 8 }
         }
       ]
     });
@@ -71,9 +77,12 @@ export function MealPlanGenerator() {
 
       {!plan ? (
         <form onSubmit={generatePlan} className="bg-gray p-6 rounded-xl border border-darker space-y-6">
+
+          <BodyVisualizer onStateChange={(w, bf) => { setWeight(w); setBodyFat(bf); }} />
+
           <div>
             <label className="flex items-center gap-2 text-light-gray uppercase text-sm font-bold mb-2">
-              <Zap className="w-4 h-4 text-neon" /> Primary Goal
+              <Zap className="w-4 h-4 text-neon" /> Goal / Transformation
             </label>
             <select
               value={goal} onChange={(e) => setGoal(e.target.value)}
@@ -83,16 +92,6 @@ export function MealPlanGenerator() {
               <option>Fat Loss</option>
               <option>Lean Bulk</option>
             </select>
-          </div>
-
-          <div>
-            <label className="flex items-center gap-2 text-light-gray uppercase text-sm font-bold mb-2">
-              <Scale className="w-4 h-4 text-neon" /> Body Weight (kg)
-            </label>
-            <input
-              type="number" value={weight} onChange={(e) => setWeight(e.target.value)} required placeholder="e.g. 75"
-              className="w-full bg-darker text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-neon"
-            />
           </div>
 
           <div>
@@ -140,6 +139,10 @@ export function MealPlanGenerator() {
             <div className="mt-3 pt-3 border-t border-darker flex justify-between text-sm">
               <span className="text-light-gray">Hydration Target:</span>
               <span className="font-bold text-blue-400">{plan.hydration}</span>
+            </div>
+            <div className="mt-2 flex justify-between text-sm items-center">
+              <span className="flex items-center gap-1 text-light-gray"><IndianRupee className="w-3 h-3"/> Est. Daily Cost:</span>
+              <span className="font-bold text-neon">₹{plan.estimatedCost}</span>
             </div>
           </div>
 
